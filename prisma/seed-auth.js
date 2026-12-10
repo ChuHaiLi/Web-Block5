@@ -7,10 +7,16 @@ async function main() {
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
     if (existing.status !== "active") throw new Error("Tài khoản seed đã tồn tại nhưng chưa active; không tự ghi đè tài khoản.");
+    if (existing.role !== "admin") {
+      // Seed account from older versions was created as "viewer"; /admin now requires "admin".
+      await db.user.update({ where: { id: existing.id }, data: { role: "admin" } });
+      console.log("Tài khoản seed đã tồn tại: đã nâng role lên admin; không đổi mật khẩu hoặc dữ liệu nhà hàng.");
+      return;
+    }
     console.log("Tài khoản seed active đã tồn tại; không đổi mật khẩu hoặc dữ liệu nhà hàng.");
     return;
   }
-  await db.user.create({ data: { emailRaw: process.env.SEED_USER_EMAIL, email, passwordHash: await hashPassword(password), role: "viewer", status: "active", emailVerifiedAt: new Date() } });
+  await db.user.create({ data: { emailRaw: process.env.SEED_USER_EMAIL, email, passwordHash: await hashPassword(password), role: "admin", status: "active", emailVerifiedAt: new Date() } });
   console.log("Đã tạo tài khoản seed active từ cấu hình; không đổi dữ liệu nhà hàng, không in credential.");
 }
 main().catch(() => { console.error("seed:auth thất bại; kiểm tra cấu hình hoặc tài khoản đã tồn tại. Chi tiết nhạy cảm không được in."); process.exitCode = 1; }).finally(() => db.$disconnect());

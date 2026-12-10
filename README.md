@@ -12,7 +12,7 @@ Người dùng đã xác nhận đăng ký → CAPTCHA → nhận OTP qua email 
 
 | Bằng chứng audit ngày 04/11 | Kết quả | Phạm vi |
 |---|---|---|
-| `npm.cmd test` | 24/24PASS | Validation, HTTP/EJS, phân trang, auth security; persistence fixture offline |
+| `npm.cmd test` | 27/27 PASS | Validation, HTTP/EJS, phân trang, auth security; persistence fixture offline |
 | HTTP/Prisma | 21/21 nhóm PASS,276 request | Schema PostgreSQL ngẫu nhiên, SMTP local, hai server process; [JSON](docs/evidence/auth-release-http/http-results.json) |
 | Chrome native form | 4/4PASS,45 ảnh | 1440/375px × JS bật/tắt, auth và hai list sau login; [JSON](docs/evidence/auth-release-browser/browser-results.json) |
 | OTP email thật | Người dùng xác nhận thành công | Không lưu địa chỉ, OTP, cookie hay credential vào repo |
@@ -37,7 +37,7 @@ npm.cmd start
 
 Điền `DATABASE_URL`, `SESSION_SECRET`, `OTP_PEPPER`, `APP_BASE_URL` và `APP_ORIGIN` trong `.env` riêng. Hai secret cần ít nhất32 ký tự; hai URL cùng origin với URL mở trong browser. Production cần HTTPS và `TRUST_PROXY` đúng hạ tầng. `.env` được Git ignore, không commit hoặc gửi vào chat.
 
-Với database hiện có đã có schema auth, không chạy migration/seed/reset chỉ để khởi động lại app. Với database cần cài auth lần đầu, đọc [chính sách/schema](docs/auth-policy.md), rà migration trước khi chạy `npm.cmd run db:auth`. `npm.cmd run seed:auth` là tùy chọn tạo active viewer từ cấu hình local nếu chưa tồn tại; không cần seed để dùng luồng đăng ký.
+Với database hiện có đã có schema auth, không chạy migration/seed/reset chỉ để khởi động lại app. Với database cần cài auth lần đầu, đọc [chính sách/schema](docs/auth-policy.md), rà migration trước khi chạy `npm.cmd run db:auth`. `npm.cmd run seed:auth` tạo tài khoản **admin** active từ cấu hình local nếu chưa tồn tại; nếu tài khoản seed đã tồn tại với role khác (ví dụ `viewer` từ phiên bản cũ) thì chỉ nâng role lên `admin`, không đổi mật khẩu. Tài khoản tự đăng ký là `viewer` và không vào được `/admin`.
 
 **Không chạy `npm.cmd run seed`, `db:push` hoặc reset trên dữ liệu nhà hàng cần giữ.** Script seed cũ xóa/nạp lại dữ liệu CRUD. Bộ nghiệm thu Block8 chỉ ghi vào schema test ngẫu nhiên riêng.
 
@@ -58,7 +58,7 @@ Development thiếu SMTP dùng Ethereal: thư không tới inbox thật, preview
 - Protected: `/admin`, toàn bộ `/admin/dishes`, `/admin/chefs`, `/admin/ingredients`, và POST `/logout`.
 - Chưa đăng nhập gọi CRUD quản trị bằng bất kỳ method nào đều303 `/login`; pending không có session authenticated. Login active đổi SID, lưu session trong PostgreSQL. Logout và reset thu hồi session phía server.
 - Mọi form ghi có CSRF; Origin được kiểm tra. Ngoại lệ native reset Origin:null chỉ cho POST `/reset` + Fetch Metadata same-origin + CSRF đúng.
-- `role` do server gán mặc định viewer; mọi active user được CRUD theo phạm vi bài. Chưa làm RBAC/ABAC.
+- `role` do server gán: tài khoản tự đăng ký là `viewer` (chỉ xem trang công khai). Chỉ `admin` được vào `/admin` (`requireRole("admin")`); `viewer` đã đăng nhập nhận `403`. Chưa làm RBAC/ABAC chi tiết theo từng thao tác.
 
 ## Phân trang SSR
 
