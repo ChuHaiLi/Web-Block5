@@ -1745,10 +1745,26 @@ a.pagination__item:hover {
   background: var(--cream);
 }
 
+/* Giữ ô là table-cell (không dùng flex trên <td>) để ô cao bằng cả dòng: đường kẻ và nền thẳng hàng. */
 .action-cell {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
+  white-space: nowrap;
+  text-align: center;
+}
+.action-cell > * + * { margin-left: 8px; }
+
+/* Bảng quản trị rộng hơn khung (tên dài, màn hình vừa): phần giữa cuộn ngang, còn cột
+   Hành động (Xem/Sửa/Xóa) dính mép phải để luôn bấm được mà không phải kéo. Màn hình
+   điện thoại không áp dụng vì cột 220px sẽ che gần hết bảng. */
+@media (min-width: 700px) {
+  .data-table th:last-child,
+  .data-table td.action-cell {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    box-shadow: -10px 0 10px -10px rgba(0, 0, 0, 0.35);
+  }
+  .data-table td.action-cell { background: var(--white); }
+  .data-table tbody tr:hover td.action-cell { background: var(--cream); }
 }
 
 .btn-xs {
@@ -2371,7 +2387,8 @@ a.pagination__item:hover {
 
   /* Ingredients checkbox grid on small screens */
   .ingredients-checkbox-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
+  .ingredients-checkbox-grid > label { min-width: 0; }
 }
 

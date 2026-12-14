@@ -1,6 +1,6 @@
 # Restaurant SSR — Block5 và Authentication Block8
 
-Ứng dụng nhà hàng dùng Node.js, Express 4, EJS, Prisma 5 và PostgreSQL. CRUD, tìm kiếm, bộ lọc, sắp xếp và phân trang được render ở server; các thao tác ghi dùng form HTML và redirect303. Không SPA, fetch/AJAX, JWT hoặc phân quyền Block9.
+Ứng dụng nhà hàng dùng Node.js, Express 4, EJS, Prisma 5 và PostgreSQL. CRUD, tìm kiếm, bộ lọc, sắp xếp và phân trang được render ở server; các thao tác ghi dùng form HTML và redirect303. Tìm kiếm món không phân biệt hoa/thường và có/không dấu ("pho" ra "Phở"; dùng `normalize`/`translate` có sẵn của PostgreSQL, không cần extension). Form giới hạn độ dài từng trường; ảnh món chỉ nhận đường dẫn `/assets/...` hoặc URL http(s). Trang xác nhận xóa đầu bếp liệt kê các món sẽ mất đầu bếp. Không SPA, fetch/AJAX, JWT hoặc phân quyền Block9.
 
 ## Trạng thái nghiệm thu
 
@@ -12,7 +12,7 @@ Người dùng đã xác nhận đăng ký → CAPTCHA → nhận OTP qua email 
 
 | Bằng chứng audit ngày 04/11 | Kết quả | Phạm vi |
 |---|---|---|
-| `npm.cmd test` | 27/27 PASS | Validation, HTTP/EJS, phân trang, auth security; persistence fixture offline |
+| `npm.cmd test` | 30/30 PASS | Validation, HTTP/EJS, phân trang, auth security; persistence fixture offline |
 | HTTP/Prisma | 21/21 nhóm PASS,276 request | Schema PostgreSQL ngẫu nhiên, SMTP local, hai server process; [JSON](docs/evidence/auth-release-http/http-results.json) |
 | Chrome native form | 4/4PASS,45 ảnh | 1440/375px × JS bật/tắt, auth và hai list sau login; [JSON](docs/evidence/auth-release-browser/browser-results.json) |
 | OTP email thật | Người dùng xác nhận thành công | Không lưu địa chỉ, OTP, cookie hay credential vào repo |

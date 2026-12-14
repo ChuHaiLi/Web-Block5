@@ -5,6 +5,7 @@ const prisma = require("../prisma");
 const { parseValidId, validateDish } = require("../validation");
 const { notFound, isPrismaError, serializable } = require("../routeHelpers");
 const { paginationRequest, makePagination } = require("../pagination");
+const { matchingIds } = require("../search");
 
 // 1. GET /admin/dishes - Danh sách quản trị món ăn (có tìm kiếm, lọc phân loại & trạng thái)
 router.get("/", paginationRequest, async (req, res, next) => {
@@ -18,10 +19,8 @@ router.get("/", paginationRequest, async (req, res, next) => {
     const where = {};
 
     if (q) {
-      where.OR = [
-        { name: { contains: q, mode: "insensitive" } },
-        { description: { contains: q, mode: "insensitive" } },
-      ];
+      // Tên hoặc mô tả, không phân biệt hoa/thường và có/không dấu.
+      where.id = { in: await matchingIds("dishes", ["name", "description"], q) };
     }
 
     if (category) {

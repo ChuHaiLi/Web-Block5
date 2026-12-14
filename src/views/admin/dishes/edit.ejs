@@ -27,6 +27,7 @@
             type="text" 
             id="name" 
             name="name" 
+            maxlength="120"
             class="form-control" 
             value="<%= dish.name || '' %>"
             required
@@ -53,6 +54,7 @@
               type="text" 
               id="category" 
               name="category" 
+              maxlength="60"
               class="form-control" 
               value="<%= dish.category || '' %>"
             >
@@ -116,6 +118,7 @@
               type="text" 
               id="imageUrl" 
               name="imageUrl" 
+              maxlength="500"
               class="form-control" 
               value="<%= dish.imageUrl || '' %>"
               placeholder="Ví dụ: /assets/img/dishes/pho-bo.jpg"
@@ -137,6 +140,7 @@
           <textarea 
             id="description" 
             name="description" 
+            maxlength="1000"
             class="form-control" 
             rows="4"
           ><%= dish.description || '' %></textarea>
