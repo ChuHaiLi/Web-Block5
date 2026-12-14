@@ -26,6 +26,7 @@
             type="text" 
             id="name" 
             name="name" 
+            maxlength="120"
             class="form-control" 
             value="<%= ingredient.name || '' %>"
             required
@@ -52,6 +53,7 @@
               type="text" 
               id="unit" 
               name="unit" 
+              maxlength="30"
               class="form-control" 
               value="<%= ingredient.unit || '' %>"
               required

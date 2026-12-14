@@ -65,3 +65,21 @@ test("checkbox is a boolean and form preserves raw valid scalar text", () => {
     assert.equal(result.data.description, "<b>Phở</b>");
   }
 });
+
+test("độ dài tối đa và đường dẫn ảnh hợp lệ", () => {
+  const { MAX_LENGTH, isValidImageUrl } = require("../src/validation");
+  assert.equal(validateDish({ ...dish, name: "X".repeat(MAX_LENGTH.name) }, chefs, ingredients).errors.length, 0);
+  assert.match(validateDish({ ...dish, name: "X".repeat(MAX_LENGTH.name + 1) }, chefs, ingredients).errors.join(" "), /tối đa 120 ký tự/);
+  assert.match(validateDish({ ...dish, description: "y".repeat(MAX_LENGTH.description + 1) }, chefs, ingredients).errors.join(" "), /Mô tả tối đa/);
+  assert.match(validateChef({ name: "A".repeat(121), specialty: "B" }).errors.join(" "), /tối đa/);
+  assert.match(validateIngredient({ name: "A", quantity: "1", unit: "u".repeat(31) }).errors.join(" "), /tối đa 30/);
+  for (const url of ["/assets/img/dishes/pho-bo.jpg", "https://example.com/a.jpg", "http://example.com/x"]) {
+    assert.equal(isValidImageUrl(url), true, url);
+    assert.equal(validateDish({ ...dish, imageUrl: url }, chefs, ingredients).errors.length, 0, url);
+  }
+  for (const url of ["javascript:alert(1)", "data:image/png;base64,AA", "//evil.example/a.png", "/assets/../.env", "ftp://example.com/a", "/uploads/a.jpg"]) {
+    assert.equal(isValidImageUrl(url), false, url);
+    assert.match(validateDish({ ...dish, imageUrl: url }, chefs, ingredients).errors.join(" "), /Đường dẫn hình ảnh/, url);
+  }
+  assert.equal(validateDish({ ...dish, imageUrl: "" }, chefs, ingredients).errors.length, 0);
+});

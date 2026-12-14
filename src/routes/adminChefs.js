@@ -111,7 +111,11 @@ router.get("/:id/delete", async (req, res, next) => {
       });
     }
 
-    const chef = await prisma.chef.findUnique({ where: { id } });
+    // Kèm các món đang gán: xóa đầu bếp sẽ để các món này không còn đầu bếp (onDelete: SetNull).
+    const chef = await prisma.chef.findUnique({
+      where: { id },
+      include: { dishes: { select: { id: true, name: true }, orderBy: { id: "asc" } } },
+    });
     if (!chef) {
       return res.status(404).render("404", {
         title: "404 - Không Tìm Thấy Đầu Bếp",

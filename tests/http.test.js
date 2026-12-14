@@ -57,3 +57,51 @@ test("invalid path IDs return 404 before Prisma; database errors render generic 
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test("viewer accounts are refused by the admin portal; admin keeps access", async () => {
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const auth = await authFixture.login(base);
+  const get = path => fetch(base + path, { redirect: "manual", headers: { Cookie: auth.cookie } });
+  try {
+    authFixture.setRole("viewer");
+    for (const path of ["/admin/dishes", "/admin/chefs/new", "/admin/ingredients"]) {
+      const res = await get(path);
+      assert.equal(res.status, 403);
+      assert.match(await res.text(), /không có quyền/);
+    }
+    const create = await fetch(base + "/admin/chefs", { method: "POST", redirect: "manual", headers: { Cookie: auth.cookie, "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ _csrf: auth.csrf, name: "Viewer Chef", specialty: "Không được tạo" }) });
+    assert.equal(create.status, 403);
+    authFixture.setRole("admin");
+    assert.equal((await get("/admin/chefs/new")).status, 200);
+  } finally {
+    authFixture.setRole("admin");
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test("oversized bodies and malformed URLs get 413/400 error pages without stack traces", async () => {
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const auth = await authFixture.login(base);
+  const leaks = /ReferenceError|TypeError|node_modules|at \w+ \(|<pre>/;
+  const original = console.error;
+  console.error = () => {};
+  try {
+    for (const [path, cookie] of [["/login", ""], ["/admin/chefs", auth.cookie]]) {
+      const res = await fetch(base + path, { method: "POST", redirect: "manual", headers: { Cookie: cookie, "Content-Type": "application/x-www-form-urlencoded" }, body: "name=" + "x".repeat(40000) });
+      assert.equal(res.status, 413);
+      const html = await res.text();
+      assert.match(html, /class="error-badge">413</);
+      assert.doesNotMatch(html, leaks);
+    }
+    const bad = await fetch(base + "/dishes/%E0%A4%A", { redirect: "manual" });
+    assert.equal(bad.status, 400);
+    assert.doesNotMatch(await bad.text(), leaks);
+  } finally {
+    console.error = original;
+    await new Promise(resolve => server.close(resolve));
+  }
+});

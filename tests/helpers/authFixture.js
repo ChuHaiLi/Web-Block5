@@ -7,7 +7,9 @@ process.env.OTP_PEPPER = security.random(48);
 process.env.APP_BASE_URL = "http://localhost:3000";
 process.env.APP_ORIGIN = "http://localhost:3000";
 const password = "Fixture8" + security.random(16);
-const user = { id: randomUUID(), email: "fixture@example.test", status: "active", updatedAt: new Date(), passwordHash: null };
+const user = { id: randomUUID(), email: "fixture@example.test", status: "active", role: "admin", updatedAt: new Date(), passwordHash: null };
+// Tests may switch the signed-in fixture account between "admin" and "viewer".
+const setRole = role => { user.role = role; };
 const ready = security.hashPassword(password).then(hash => { user.passwordHash = hash; });
 
 function attachAuth(db) {
@@ -39,4 +41,4 @@ async function login(base) {
   csrf = (await form.text()).match(/name="_csrf" value="([^"]+)"/)[1];
   return { cookie, csrf };
 }
-module.exports = { attachAuth, login };
+module.exports = { attachAuth, login, setRole };

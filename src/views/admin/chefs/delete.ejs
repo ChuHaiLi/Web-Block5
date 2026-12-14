@@ -18,6 +18,19 @@
         </div>
       </div>
 
+      <% if (chef.dishes && chef.dishes.length) { %>
+        <div class="confirm-warning-note">
+          <strong>Món Của Đầu Bếp Sắp Xóa (<%= chef.dishes.length %>):</strong>
+          sau khi xóa, các món này vẫn còn trong thực đơn nhưng không còn đầu bếp phụ trách.
+          Khi sửa các món đó phải chọn lại đầu bếp.
+          <ul style="margin: 10px 0 0 18px;">
+            <% chef.dishes.forEach(dish => { %>
+              <li><a href="/admin/dishes/<%= dish.id %>/edit">#<%= dish.id %> — <%= dish.name %></a></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+
       <div class="confirm-warning-note">
         Lưu ý: Hành động này sẽ xóa dữ liệu vĩnh viễn và không thể hoàn tác sau khi đã thực hiện.
       </div>

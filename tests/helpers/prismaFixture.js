@@ -1,5 +1,6 @@
 // In-memory Prisma stand-in. Never imports the real client or loads .env.
 // Used for HTTP/EJS contract tests and the local browser preview only.
+const { foldText } = require("../../src/textFold");
 const specialName = 'Phở & "chanh" + / ? #';
 const specialCategory = 'Món & đặc biệt + /';
 
@@ -24,6 +25,7 @@ function createFixture() {
       if (key === "OR") return value.some(part => matches(row, part));
       if (value && typeof value === "object") {
         if ("contains" in value) return (row[key] || "").toLowerCase().includes(value.contains.toLowerCase());
+        if ("in" in value) return value.in.includes(row[key]);
         if ("not" in value) return row[key] !== value.not;
       }
       return row[key] === value;
@@ -73,6 +75,14 @@ function createFixture() {
     chef: { async findMany(args) { record("chef.findMany", args); return chefs; } },
     ingredient: { async findMany(args) { record("ingredient.findMany", args); return ingredients; } },
     async $transaction(work) { return work(db); },
+    // Stand-in for src/search.js: same folding as the SQL (lowercase, no accents, đ → d) on the
+    // columns named in the query; the LIKE pattern arrives as a bound value, never inside the SQL text.
+    async $queryRaw(query) {
+      record("$queryRaw", query);
+      const columns = ["name", "description"].filter(column => query.sql.includes(`"${column}"`));
+      const needle = query.values[0].slice(1, -1).replace(/\\([\\%_])/g, "$1");
+      return rows.filter(row => columns.some(column => foldText(row[column] || "").includes(needle))).map(row => ({ id: row.id }));
+    },
   };
   return { db, rows, chefs, ingredients, calls, writes, fail: method => { failure = method; } };
 }

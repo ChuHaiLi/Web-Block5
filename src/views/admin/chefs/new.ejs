@@ -26,6 +26,7 @@
             type="text" 
             id="name" 
             name="name" 
+            maxlength="120"
             class="form-control" 
             placeholder="Ví dụ: Nguyễn Văn Hải" 
             value="<%= typeof chef !== 'undefined' && chef.name ? chef.name : '' %>"
@@ -38,6 +39,7 @@
           <textarea 
             id="specialty" 
             name="specialty" 
+            maxlength="100"
             class="form-control" 
             rows="3" 
             placeholder="Ví dụ: Bếp trưởng món nướng than hoa, 15 năm kinh nghiệm ẩm thực truyền thống..." 
